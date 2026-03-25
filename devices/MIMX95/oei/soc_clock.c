@@ -27,6 +27,8 @@ static struct clk_root_cfg clk_root_cfgs[] = {
 	{ CLOCK_ROOT_LPUART2, CLOCK_SRC_OSC24M, 1}, /* 24MHz */
 #endif
 #endif
+	{ CLOCK_ROOT_LPI2C1, CLOCK_SRC_OSC24M, 1}, /* 24MHz */
+	{ CLOCK_ROOT_LPI2C2, CLOCK_SRC_OSC24M, 1}, /* 24MHz */
 };
 
 int clk_root_set_rate_enable(uint32_t id, uint32_t src, uint32_t div, bool enable)
