@@ -83,10 +83,12 @@ int oei_main(uint32_t argc, uint32_t *argv)
     prepare_iee();
 #endif
 
+#if 0
     printf("\nDDR OEI: (Build %lu, Commit %08lx, %s %s)\n\n",
         OEI_BUILD, OEI_COMMIT, OEI_DATE, OEI_TIME);
 
     printf("DDR OEI: SOC %s, Board %s\n", OEI_DEVICES, OEI_BOARD);
+#endif
     /**
      * Pass offset = 0 for iMX95 A0 since there is no ROM support
      * for training data dummy entry
