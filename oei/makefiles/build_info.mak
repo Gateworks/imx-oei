@@ -54,6 +54,7 @@ ifeq (0,$(GIT_EXISTS))
 	$(AT)/bin/echo '#define OEI_BRANCH Unknown' >> $@
 	$(AT)/bin/echo '#define OEI_BUILD 0UL' >> $@
 	$(AT)/bin/echo '#define OEI_COMMIT 0x0UL' >> $@
+	$(AT)/bin/echo '#define OEI_COMMIT_FULL ""' >> $@
 else
 	$(AT)/bin/echo -n '#define OEI_BRANCH ' >> $@
 	$(AT)-git rev-parse --abbrev-ref HEAD >> $@
@@ -67,6 +68,10 @@ else
 	$(AT)-git rev-parse --short=8 HEAD >> $@
 	$(AT)-perl -pi -e 'chomp if eof' $@
 	$(AT)/bin/echo 'UL' >> $@
+	$(AT)/bin/echo -n '#define OEI_COMMIT_FULL "' >> $@
+	$(AT)-git describe --always --dirty --abbrev=8 >> $@
+	$(AT)-perl -pi -e 'chomp if eof' $@
+	$(AT)/bin/echo '"' >> $@
 endif
 	$(AT)date +'#define OEI_DATE "%b %d %C%y"' >> $@
 	$(AT)date +'#define OEI_TIME "%T"' >> $@
