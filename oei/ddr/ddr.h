@@ -137,6 +137,7 @@ struct dram_timing_info
 };
 
 extern struct dram_timing_info dram_timing;
+extern char *dram_name;
 
 enum sdram_type Ddrc_Get_Sdram_Type(void);
 int Ddrc_Init(struct dram_timing_info *timing_info, uint32_t img_id);

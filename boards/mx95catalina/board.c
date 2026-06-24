@@ -25,6 +25,8 @@
  * Variables
  ******************************************************************************/
 
+__attribute__((weak)) char *dram_name = "UNKNOWN";
+
 /* returns 0 if probe success */
 int i2c_probe(LPI2C_Type *base, uint8_t slave)
 {
@@ -231,7 +233,7 @@ char get_pcb_rev(const char *str, size_t len)
 int gsc_init(LPI2C_Type *i2cbase)
 {
 	struct catalina_board_info som, base;
-	int szgb, ret, width;
+	int szgb, ret;
 #ifdef SHOW_MODEL
 	char model[64];
 	char rev_pcb;
@@ -255,7 +257,6 @@ int gsc_init(LPI2C_Type *i2cbase)
 	if (ret)
 		return ret;
 	szgb = (16 << som.sdram_size) / 1024;
-	width = 8 << som.sdram_width;
 #ifdef SHOW_MODEL
 	/* create model strings */
 	if (base.model[0]) {
@@ -287,8 +288,7 @@ int gsc_init(LPI2C_Type *i2cbase)
 	printf("Model  : %s\n", model);
 	printf("Serial : %d\n", som.serial);
 #endif
-	printf("imx-oei: LPDDR5 %dGB x%d dual-die MT62F1G32D2DS-023\n",
-	       szgb, width);
+	printf("imx-oei: LPDDR5 %dGB %s\n", szgb, dram_name);
 
 	return 0;
 }
