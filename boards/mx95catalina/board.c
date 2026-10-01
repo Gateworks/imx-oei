@@ -48,6 +48,38 @@ int i2c_probe(LPI2C_Type *base, uint8_t slave)
 	return rc;
 }
 
+/*
+ * Sequential read of len bytes starting at reg, as a single transaction.
+ *
+ * Reading a byte at a time means a START, a repeated START and a STOP per
+ * byte. That is cheap against a real EEPROM but expensive against the GSC,
+ * whose eUSCI slave software-ACKs every address phase (clock stretching until
+ * its ISR runs) and drops back into LPM3 between transactions. U-Boot reads
+ * these structures in one transfer - do the same here.
+ */
+int i2c_read(LPI2C_Type *base, uint8_t slave, uint8_t reg, uint8_t *rx, size_t len)
+{
+	int rc;
+	lpi2c_master_transfer_t xfer;
+
+	xfer.flags          = kLPI2C_TransferDefaultFlag;
+	xfer.slaveAddress   = slave;
+	xfer.direction      = kLPI2C_Read;
+	xfer.subaddress     = reg;
+	xfer.subaddressSize = 1;
+	xfer.data           = rx;
+	xfer.dataSize       = len;
+
+	memset(rx, 0, len);
+	rc = LPI2C_MasterTransferBlocking(base, &xfer);
+	if (rc) {
+		printf("%s 0x%08x:0x%02x:0x%02x+%d failed: %d\n", __func__,
+			base, slave, reg, (int)len, rc);
+	}
+
+	return rc;
+}
+
 int i2c_readb(LPI2C_Type *base, uint8_t slave, uint8_t reg, uint8_t *rx)
 {
 	int rc;
@@ -161,15 +193,13 @@ static int eeprom_read(LPI2C_Type *base, int slave, struct catalina_board_info *
 	const char *desc = ((slave == 0x54) ? "SOM" : "BASE");
 	int i, crc, ret;
 
-	/* read eeprom config section */
-	memset(info, 0, sizeof(*info));
-	for (i = 0; i < (int)sizeof(*info); i++) {
-		ret = i2c_readb(base, slave, i, buf + i);
-		if (ret) {
-			printf("imx-oei: Failed reading %s EEPROM I2C@0x%x 0x%02x offset=%d: %d\n",
-				desc, base, slave, i, ret);
-			return ret;
-		}
+	/* read eeprom config section in a single transaction */
+	ret = i2c_read(base, slave, 0, buf, sizeof(*info));
+	if (ret) {
+		printf("imx-oei: Failed reading %s EEPROM I2C@0x%x 0x%02x: %d\n",
+			desc, base, slave, ret);
+		memset(info, 0, sizeof(*info));
+		return ret;
 	}
 
 	/* validate checksum */
