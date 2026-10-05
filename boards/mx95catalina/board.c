@@ -28,7 +28,7 @@
 __attribute__((weak)) char *dram_name = "UNKNOWN";
 
 /* returns 0 if probe success */
-int i2c_probe(LPI2C_Type *base, uint8_t slave)
+int i2c_probe(LPI2C_Type *base, uint8_t slave, bool quiet)
 {
         lpi2c_master_transfer_t xfer;
 	int rc;
@@ -42,7 +42,7 @@ int i2c_probe(LPI2C_Type *base, uint8_t slave)
         xfer.dataSize       = 0;
 
 	rc = LPI2C_MasterTransferBlocking(base, &xfer);
-	if (rc) {
+	if (rc && !quiet) {
 		printf("%s 0x%08x@0x%02x failed: %d\n", __func__, base, slave, rc);
 	}
 	return rc;
@@ -272,7 +272,7 @@ int gsc_init(LPI2C_Type *i2cbase)
 
 	/* wait for board EEPROMs */
 	while(1) {
-		if (!i2c_probe(i2cbase, 0x51) && !i2c_probe(i2cbase, 0x54))
+		if (!i2c_probe(i2cbase, 0x51, 1) && !i2c_probe(i2cbase, 0x54, 1))
 			break;
 		udelay(100000U);
 	}
