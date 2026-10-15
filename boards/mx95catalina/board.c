@@ -274,7 +274,7 @@ int gsc_init(LPI2C_Type *i2cbase)
 	while(1) {
 		if (!i2c_probe(i2cbase, 0x51, 1) && !i2c_probe(i2cbase, 0x54, 1))
 			break;
-		udelay(100000U);
+		udelay(200000U);
 	}
 	udelay(1000U);
 
