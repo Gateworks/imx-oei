@@ -69,7 +69,7 @@ else
 	$(AT)-perl -pi -e 'chomp if eof' $@
 	$(AT)/bin/echo 'UL' >> $@
 	$(AT)/bin/echo -n '#define OEI_COMMIT_FULL "' >> $@
-	$(AT)-git describe --always --dirty --abbrev=8 >> $@
+	$(AT)-git describe --always --dirty --abbrev=8 --match "lf-*" >> $@
 	$(AT)-perl -pi -e 'chomp if eof' $@
 	$(AT)/bin/echo '"' >> $@
 endif
